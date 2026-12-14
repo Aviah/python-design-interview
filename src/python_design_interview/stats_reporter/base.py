@@ -1,4 +1,5 @@
 import abc
+import copy
 import dataclasses
 from typing import Any, TypedDict
 
@@ -13,14 +14,22 @@ class BaseExportConfig(TypedDict):
     ...
 
 
-class BaseInputHandler(abc.ABC):
+class BaseInputHandler[C: BaseInputConfig = BaseInputConfig](abc.ABC):
+    """
+    Configure once, use many times. Subclasses call super().__init__(config) first,
+    then derive their own attributes from self._config.
+    """
 
-    _config: BaseInputConfig  # Stub for handlers config
+    _config: C
 
+    def __init__(self, config: C):
 
-    def __init__(self, config: BaseInputConfig):
+        self._config = copy.copy(config)  # The caller's later changes don't leak in
 
-        self._config = config
+    @property
+    def config(self) -> C:
+        """A copy of the handler's configuration (read-only)."""
+        return copy.copy(self._config)
 
 
     @abc.abstractmethod
@@ -99,15 +108,21 @@ class BaseFormatter(abc.ABC):
             raise FormatError from e
 
 
-class BaseExportHandler(abc.ABC):
+class BaseExportHandler[C: BaseExportConfig = BaseExportConfig](abc.ABC):
     """
-    Configure once, use many times
+    Configure once, use many times. Subclasses call super().__init__(config) first,
+    then derive their own attributes from self._config.
     """
 
-    _config: BaseExportConfig
+    _config: C
 
-    def __init__(self,  config: BaseExportConfig):
-        self._config = config
+    def __init__(self, config: C):
+        self._config = copy.copy(config)  # The caller's later changes don't leak in
+
+    @property
+    def config(self) -> C:
+        """A copy of the handler's configuration (read-only)."""
+        return copy.copy(self._config)
 
     @abc.abstractmethod
     def _export(self, report: str):

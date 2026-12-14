@@ -13,16 +13,16 @@ class JsonInputHandlerConfig(base.BaseInputConfig):
     key: NotRequired[str]
 
 
-class JsonInputHandler(base.BaseInputHandler):
+class JsonInputHandler(base.BaseInputHandler[JsonInputHandlerConfig]):
 
     _path: Path
     _key: Optional[str] = None
 
     def __init__(self, config: JsonInputHandlerConfig):
 
-        self._path = Path(config['file'])
-        self._key = config.get('key')
         super().__init__(config)
+        self._path = Path(self._config['file'])
+        self._key = self._config.get('key')
 
     def _get(self) -> Any:
         """Fetch only: the raw file text. Parsing is part of extraction."""
@@ -46,7 +46,7 @@ class RandomInputHandlerConfig(base.BaseInputConfig):
     range: NotRequired[tuple[float, float]]
 
 
-class RandomInputHandler(base.BaseInputHandler):
+class RandomInputHandler(base.BaseInputHandler[RandomInputHandlerConfig]):
 
     DEFAULT_NUMBERS_LEN  = 100
     _min: Optional[float] = None
@@ -54,11 +54,11 @@ class RandomInputHandler(base.BaseInputHandler):
 
     def __init__(self, config: RandomInputHandlerConfig):
 
-        self._len = config.get('len', self.DEFAULT_NUMBERS_LEN)
-        range_ = config.get('range')
+        super().__init__(config)
+        self._len = self._config.get('len', self.DEFAULT_NUMBERS_LEN)
+        range_ = self._config.get('range')
         if range_:
             self._min, self._max = range_
-        super().__init__(config)
 
     def _get(self) -> Any:
 
@@ -84,7 +84,7 @@ class WebInputHandlerConfig(base.BaseInputConfig):
     max: int
 
 
-class WebInputHandler(base.BaseInputHandler):
+class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
 
     DEFAULT_NUMBERS_LEN  = 10
     _min: Optional[float]
@@ -93,10 +93,10 @@ class WebInputHandler(base.BaseInputHandler):
 
     def __init__(self, config: WebInputHandlerConfig):
 
-        self._len = config.get('len', self.DEFAULT_NUMBERS_LEN)
-        self._min = config['min']
-        self._max = config['max']
         super().__init__(config)
+        self._len = self._config.get('len', self.DEFAULT_NUMBERS_LEN)
+        self._min = self._config['min']
+        self._max = self._config['max']
 
     def _get(self) -> Any:
 

@@ -8,14 +8,14 @@ class FileExporterConfig(base.BaseExportConfig):
     file: str
 
 
-class FileExporter(base.BaseExportHandler):
+class FileExporter(base.BaseExportHandler[FileExporterConfig]):
 
     _path: Path
 
-    def __init__(self,  config:FileExporterConfig):
+    def __init__(self, config: FileExporterConfig):
 
-        self._path = Path(config['file'])
         super().__init__(config)
+        self._path = Path(self._config['file'])
 
     def _export(self, report: str):
 
@@ -26,15 +26,15 @@ class StdoutExporterConfig(base.BaseExportConfig):
     encoding: NotRequired[str]
 
 
-class StdoutExporter(base.BaseExportHandler):
+class StdoutExporter(base.BaseExportHandler[StdoutExporterConfig]):
 
     DEFAULT_ENCODING = 'utf-8'
     _encoding: str
 
     def __init__(self, config: StdoutExporterConfig):
 
-        self._encoding = config.get('encoding', self.DEFAULT_ENCODING)
         super().__init__(config)
+        self._encoding = self._config.get('encoding', self.DEFAULT_ENCODING)
 
 
     def _export(self, report: str):
