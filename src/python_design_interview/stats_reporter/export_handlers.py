@@ -34,11 +34,15 @@ class StdoutExporter(base.BaseExportHandler):
     def __init__(self, config: StdoutExporterConfig):
 
         self._encoding = config.get('encoding', self.DEFAULT_ENCODDING)
+        super().__init__(config)
 
 
     def _export(self, report: str):
 
+        # Flush pending text output first so the raw bytes keep their order relative to print().
+        sys.stdout.flush()
         sys.stdout.buffer.write(report.encode(self._encoding))
+        sys.stdout.buffer.flush()
 
 
 

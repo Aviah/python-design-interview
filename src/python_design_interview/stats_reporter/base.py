@@ -58,6 +58,7 @@ class BaseInputHandler(abc.ABC):
 class BaseStatsCalc(abc.ABC):
 
     _label: StatName
+    min_numbers: int = 1  # Smallest input length this stat is defined for
 
     @abc.abstractmethod
     def _calculate(self, nums:Numbers) -> float:
@@ -75,7 +76,7 @@ class BaseStatsCalc(abc.ABC):
         try:
             return self._calculate(nums)
         except Exception as e:
-            raise StatCalculationError
+            raise StatCalculationError from e
 
 
 @dataclasses.dataclass(frozen=True)

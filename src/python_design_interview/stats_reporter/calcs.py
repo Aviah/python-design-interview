@@ -57,6 +57,7 @@ class CountCalc(base.BaseStatsCalc):
 
 class StdevCalc(base.BaseStatsCalc):
     _label = 'STDEV'
+    min_numbers = 2
 
     def _calculate(self, nums: Numbers) -> float:
         return statistics.stdev(nums)

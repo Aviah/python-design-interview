@@ -25,7 +25,6 @@ class JsonInputHandler(base.BaseInputHandler):
 
     def _get(self) -> Any:
 
-        assert self._path.exists(), "Input JSON file does not exist"
         with open(self._path) as f:
             file_content = json.load(f)
         return file_content
@@ -37,7 +36,8 @@ class JsonInputHandler(base.BaseInputHandler):
         else:
             nums = resource
 
-        assert isinstance(nums, list), "JSON file content is not a list"
+        if not isinstance(nums, list):
+            raise TypeError("JSON file content is not a list")
         return nums
 
 
@@ -62,7 +62,7 @@ class RandomInputHandler(base.BaseInputHandler):
 
     def _get(self) -> Any:
 
-        if self._min:
+        if self._min is not None and self._max is not None:
             return lambda x, y: random.uniform(x, y)
 
         return lambda x,y: random.random()

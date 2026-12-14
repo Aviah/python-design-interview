@@ -3,8 +3,7 @@ import io
 import json
 import urllib.request
 
-from base import BaseFormatter
-from python_design_interview.stats_reporter.base import ReportContent
+from base import BaseFormatter, ReportContent
 from type_defs import *
 
 class TextFormatter(BaseFormatter):

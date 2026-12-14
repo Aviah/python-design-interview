@@ -58,7 +58,7 @@ class StatsReport[F: base.BaseFormatter]:
 
     @property
     def stats_calcs(self) -> Sequence[base.BaseStatsCalc]:
-        return self.stats_calcs
+        return self._stats_calcs
 
     @stats_calcs.setter
     def stats_calcs(self, stats_calcs: Sequence[base.BaseStatsCalc]):
@@ -74,7 +74,8 @@ class StatsReport[F: base.BaseFormatter]:
 
     def report(self):
         nums: Numbers = self.input_handler.read()
-        self._validator.validate(nums)
+        min_numbers = max((calc.min_numbers for calc in self._stats_calcs), default=1)
+        self._validator.validate(nums, min_numbers=min_numbers)
         results: Results = self.calculate(nums)
         formatted: str = self.formatter.formatted(results, self.content, nums)
         self.export_handler.export(formatted)
