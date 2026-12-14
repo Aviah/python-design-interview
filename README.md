@@ -54,7 +54,6 @@ Requires [uv](https://docs.astral.sh/uv/) (the project targets Python 3.15).
 
 ```bash
 uv sync                                   # create the environment
-uv run python src/python_design_interview/stats_reporter/runners.py   # demo (writes to /tmp, fetches from random.org)
 uv run pytest                             # all tests, with coverage
 uv run pytest -m integration --no-cov     # integration tests only
 uv check                                  # type check (ty)
@@ -63,3 +62,12 @@ uv check                                  # type check (ty)
 Integration blueprints:
 - `uv run pytest -m integration --keep-files` copies the generated reports to `tmp/integration/` for review.
 - `--update-blueprints` rewrites `tests/integration/blueprints/` from the current output. Review the git diff before committing.
+
+### Run the demos
+
+```bash
+uv run python src/python_design_interview/stats_reporter/runners.py     # OO version
+uv run python src/python_design_interview/stats_functional/report.py    # functional version
+```
+
+`runners.py` wires a few example reports together: it prints some to stdout, writes others to `/tmp`, and one fetches numbers from random.org (so it needs network access). The functional demo prints one random report to stdout.
