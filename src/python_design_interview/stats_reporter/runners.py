@@ -54,7 +54,7 @@ report1 = StatsReport(
 report1.report()
 
 input_config: input_handlers.WebInputHandlerConfig = {'min': 1000, 'max': 2000}
-export_config = export_handlers.FileExporterConfig = {'file': '/tmp/report2.csv'}
+export_config: export_handlers.FileExporterConfig = {'file': '/tmp/report2.csv'}
 input_handler = input_handlers.WebInputHandler(input_config)
 export_handler = export_handlers.FileExporter(export_config)
 content = contents.spanish_content

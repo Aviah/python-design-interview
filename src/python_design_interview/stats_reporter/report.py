@@ -4,28 +4,22 @@ from type_defs import Results, Numbers
 from validators import  NumbersValidator
 
 
-class StatsReport[
-    C: base.ReportContent,
-    F: base.BaseFormatter,
-    I:base.BaseInputHandler,
-    E: base.BaseExportHandler,
-    S: Sequence[base.BaseStatsCalc],
-]:
+class StatsReport[F: base.BaseFormatter]:
 
-    _content: C
+    _content: base.ReportContent
     _formatter: F
-    _input_handler: I
-    _export_handler: E
-    _stats_calcs: S
+    _input_handler: base.BaseInputHandler
+    _export_handler: base.BaseExportHandler
+    _stats_calcs: Sequence[base.BaseStatsCalc]
     _validator: NumbersValidator
 
     def __init__(
             self,
-            content: C,
+            content: base.ReportContent,
             formatter: F,
-            input_handler: I,
-            export_handler: E,
-            stats_calcs: S,
+            input_handler: base.BaseInputHandler,
+            export_handler: base.BaseExportHandler,
+            stats_calcs: Sequence[base.BaseStatsCalc],
     ):
         self._content = content
         self._formatter = formatter
@@ -35,43 +29,39 @@ class StatsReport[
         self._validator = NumbersValidator()
 
     @property
-    def content(self) -> C:
+    def content(self) -> base.ReportContent:
         return self._content
 
     @content.setter
-    def content(self, content: C):
+    def content(self, content: base.ReportContent):
         self._content = content
 
     @property
     def formatter(self) -> F:
         return self._formatter
 
-    @formatter.setter
-    def formatter(self, formatter: F):
-        self._formatter = formatter
-
     @property
-    def input_handler(self) -> I:
+    def input_handler(self) -> base.BaseInputHandler:
         return self._input_handler
 
     @input_handler.setter
-    def input_handler(self, input_handler: I):
+    def input_handler(self, input_handler: base.BaseInputHandler):
         self._input_handler = input_handler
 
     @property
-    def export_handler(self) -> E:
+    def export_handler(self) -> base.BaseExportHandler:
         return self._export_handler
 
     @export_handler.setter
-    def export_handler(self, export_handler: E):
+    def export_handler(self, export_handler: base.BaseExportHandler):
         self._export_handler = export_handler
 
     @property
-    def stats_calcs(self) -> S:
+    def stats_calcs(self) -> Sequence[base.BaseStatsCalc]:
         return self.stats_calcs
 
     @stats_calcs.setter
-    def stats_calcs(self, stats_calcs: S):
+    def stats_calcs(self, stats_calcs: Sequence[base.BaseStatsCalc]):
         self._stats_calcs = stats_calcs
 
     def calculate(self, nums: Numbers) -> Results:
