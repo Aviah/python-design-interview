@@ -9,7 +9,7 @@ from typing import Any, Self
 
 import pytest
 
-from scenarios import BlueprintCheck, SetWebResponse
+from scenarios import BlueprintCheck, FakeWeb
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BLUEPRINTS_DIR = Path(__file__).resolve().parent / "blueprints"
@@ -36,19 +36,16 @@ class _FakeResponse:
 
 
 @pytest.fixture
-def fake_web(monkeypatch: pytest.MonkeyPatch) -> SetWebResponse:
-    """Replace urlopen; call the returned function to set the response body. No network is used."""
-    body = {"text": ""}
+def fake_web(monkeypatch: pytest.MonkeyPatch) -> FakeWeb:
+    """Replace urlopen with a recording fake. No network is used."""
+    web = FakeWeb()
 
     def fake_urlopen(url: str, *args: Any, **kwargs: Any) -> _FakeResponse:
-        return _FakeResponse(body["text"].encode("utf-8"))
+        web.urls.append(url)
+        return _FakeResponse(web.text.encode("utf-8"))
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
-
-    def set_response(text: str) -> None:
-        body["text"] = text
-
-    return set_response
+    return web
 
 
 def _parse(text: str, ext: str) -> Any:

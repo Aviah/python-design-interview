@@ -5,6 +5,7 @@ import io
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 
@@ -14,7 +15,7 @@ from scenarios import (
     FORMATTERS,
     INPUTS,
     FormatterKind,
-    SetWebResponse,
+    FakeWeb,
     WebInput,
     expected_stats,
     file_exporter,
@@ -42,7 +43,7 @@ def parse_stats(output: str, formatter: FormatterKind) -> dict[str, float]:
 
 
 def run_report(
-    tmp_path: Path, fake_web: SetWebResponse, input_name: str, formatter: FormatterKind, content: str
+    tmp_path: Path, fake_web: FakeWeb, input_name: str, formatter: FormatterKind, content: str
 ) -> str:
     spec = INPUTS[input_name]
     if isinstance(spec, WebInput):
@@ -56,7 +57,7 @@ def run_report(
 @pytest.mark.parametrize("formatter", list(FORMATTERS))
 @pytest.mark.parametrize("input_name", list(INPUTS))
 def test_stats_and_content(
-    tmp_path: Path, fake_web: SetWebResponse, input_name: str, formatter: FormatterKind, content: str
+    tmp_path: Path, fake_web: FakeWeb, input_name: str, formatter: FormatterKind, content: str
 ) -> None:
     output = run_report(tmp_path, fake_web, input_name, formatter, content)
 
@@ -74,12 +75,12 @@ def test_stats_and_content(
 
 
 @pytest.mark.parametrize("input_name", list(INPUTS))
-def test_same_stats_across_formats(tmp_path: Path, fake_web: SetWebResponse, input_name: str) -> None:
+def test_same_stats_across_formats(tmp_path: Path, fake_web: FakeWeb, input_name: str) -> None:
     stats = {f: parse_stats(run_report(tmp_path, fake_web, input_name, f, "en"), f) for f in FORMATTERS}
     assert stats["text"] == stats["json"] == stats["csv"]
 
 
-def test_reused_report_with_swapped_handlers(tmp_path: Path, fake_web: SetWebResponse) -> None:
+def test_reused_report_with_swapped_handlers(tmp_path: Path, fake_web: FakeWeb) -> None:
     first, second = tmp_path / "first.txt", tmp_path / "second.txt"
     report = make_report("text", "en", INPUTS["mixed_array"], file_exporter(first))
     report.report()
@@ -95,3 +96,7 @@ def test_reused_report_with_swapped_handlers(tmp_path: Path, fake_web: SetWebRes
     second_stats = parse_stats(second.read_text(encoding="utf-8"), "text")
     assert first_stats == expected_stats(input_numbers(INPUTS["mixed_array"]))
     assert second_stats == expected_stats(input_numbers(web))
+
+    assert len(fake_web.urls) == 1
+    query = parse_qs(urlparse(fake_web.urls[0]).query)
+    assert (query["num"], query["min"], query["max"]) == (["10"], ["1000"], ["2000"])

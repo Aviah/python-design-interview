@@ -45,8 +45,9 @@ def test_csv_formatter() -> None:
 
 
 def test_format_error_is_wrapped() -> None:
-    with pytest.raises(FormatError):
+    with pytest.raises(FormatError) as exc_info:
         FailingFormatter().formatted(RESULTS, CONTENT, NUMS)
+    assert isinstance(exc_info.value.__cause__, ValueError)
 
 
 # Bug #13: formatters imports ReportContent via the package path, so it is a different class.

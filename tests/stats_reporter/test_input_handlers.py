@@ -1,9 +1,13 @@
+import io
 import json
 import os
 import random
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 
@@ -16,6 +20,52 @@ STATS_REPORTER_DIR = Path(input_handlers.__file__).parent
 def _write_json(path: Path, data: object) -> str:
     path.write_text(json.dumps(data))
     return str(path)
+
+
+class _Response(io.BytesIO):
+    """A urlopen stand-in: BytesIO is already a context manager with read()."""
+
+
+def _record_urlopen(monkeypatch: pytest.MonkeyPatch, body: str) -> list[str]:
+    urls: list[str] = []
+
+    def fake_urlopen(url: str, *args: Any, **kwargs: Any) -> _Response:
+        urls.append(url)
+        return _Response(body.encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    return urls
+
+
+def test_web_url_and_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    urls = _record_urlopen(monkeypatch, "3\n7\n9\n")
+    nums = input_handlers.WebInputHandler({"len": 5, "min": 1, "max": 9}).read()
+    assert nums == [3.0, 7.0, 9.0]
+    assert len(urls) == 1
+    query = parse_qs(urlparse(urls[0]).query)
+    assert (query["num"], query["min"], query["max"]) == (["5"], ["1"], ["9"])
+
+
+def test_web_default_len(monkeypatch: pytest.MonkeyPatch) -> None:
+    urls = _record_urlopen(monkeypatch, "1\n")
+    input_handlers.WebInputHandler({"min": 1, "max": 9}).read()
+    assert parse_qs(urlparse(urls[0]).query)["num"] == ["10"]
+
+
+def test_random_default_len() -> None:
+    assert len(input_handlers.RandomInputHandler({}).read()) == 100
+
+
+def test_json_missing_key(tmp_path: Path) -> None:
+    file = _write_json(tmp_path / "nums.json", {"numbers": [1.0]})
+    with pytest.raises(ExtractError):
+        input_handlers.JsonInputHandler({"file": file, "key": "other"}).read()
+
+
+def test_json_key_not_a_list(tmp_path: Path) -> None:
+    file = _write_json(tmp_path / "nums.json", {"numbers": {"a": 1.0}})
+    with pytest.raises(ExtractError):
+        input_handlers.JsonInputHandler({"file": file, "key": "numbers"}).read()
 
 
 def test_json_array(tmp_path: Path) -> None:

@@ -1,6 +1,8 @@
+from collections.abc import Callable
+
 import pytest
 
-from exceptions import ExportError, ExtractError, ResourceError
+from exceptions import ExportError, ExtractError, ResourceError, StatsReporterError
 from fakes import (
     CapturingExporter,
     FailingExporter,
@@ -14,22 +16,24 @@ def test_read_returns_numbers() -> None:
     assert StaticInputHandler([1.0, 2.0]).read() == [1.0, 2.0]
 
 
-def test_read_wraps_get_error() -> None:
-    with pytest.raises(ResourceError):
-        FailingGetInputHandler({}).read()
-
-
-def test_read_wraps_extract_error() -> None:
-    with pytest.raises(ExtractError):
-        FailingExtractInputHandler({}).read()
-
-
 def test_export_delegates() -> None:
     exporter = CapturingExporter()
     exporter.export("report")
     assert exporter.exported == ["report"]
 
 
-def test_export_wraps_error() -> None:
-    with pytest.raises(ExportError):
-        FailingExporter({}).export("report")
+@pytest.mark.parametrize(
+    ("call", "wrapper", "cause"),
+    [
+        (lambda: FailingGetInputHandler({}).read(), ResourceError, OSError),
+        (lambda: FailingExtractInputHandler({}).read(), ExtractError, ValueError),
+        (lambda: FailingExporter({}).export("report"), ExportError, OSError),
+    ],
+    ids=["read-get", "read-extract", "export"],
+)
+def test_errors_are_wrapped_with_cause(
+    call: Callable[[], object], wrapper: type[StatsReporterError], cause: type[Exception]
+) -> None:
+    with pytest.raises(wrapper) as exc_info:
+        call()
+    assert isinstance(exc_info.value.__cause__, cause)

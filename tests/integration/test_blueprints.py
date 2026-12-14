@@ -10,7 +10,7 @@ from scenarios import (
     INPUTS,
     BlueprintCheck,
     Scenario,
-    SetWebResponse,
+    FakeWeb,
     WebInput,
     file_exporter,
     make_report,
@@ -23,7 +23,7 @@ pytestmark = pytest.mark.integration
 def test_report_matches_blueprint(
     scenario: Scenario,
     tmp_path: Path,
-    fake_web: SetWebResponse,
+    fake_web: FakeWeb,
     capsysbinary: pytest.CaptureFixture[bytes],
     blueprint_check: BlueprintCheck,
 ) -> None:

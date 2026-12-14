@@ -41,6 +41,14 @@ def test_report_end_to_end() -> None:
     assert "SUM: 6.00\n" in output
 
 
+def test_report_without_stats_calcs() -> None:
+    report, exporter = _make_report([1.0, 2.0], [])
+    assert report.calculate([1.0, 2.0]) == {}
+    report.report()
+    content = contents.english_content
+    assert exporter.exported == [content.title + content.intro + "First 10 items: [1.0, 2.0]\n"]
+
+
 def test_properties() -> None:
     report, exporter = _make_report([1.0], [calcs.SumCalc()])
     assert isinstance(report.formatter, formatters.TextFormatter)
