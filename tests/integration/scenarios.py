@@ -135,7 +135,11 @@ def file_exporter(path: Path) -> export_handlers.FileExporter:
 
 
 def expected_stats(nums: Numbers) -> Results:
-    """Independent oracle: the stats every formatter should report, rounded to 2 places."""
+    """The stats every formatter should report, rounded to 2 places.
+
+    Uses the same stdlib functions as calcs.py, so it checks wiring, labels and rounding, NOT arithmetic.
+    The arithmetic is checked against hand-computed values in tests/stats_reporter/test_calcs.py.
+    """
     values: Results = {
         "SUM": sum(nums),
         "AVG": statistics.mean(nums),

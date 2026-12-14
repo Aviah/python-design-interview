@@ -49,21 +49,19 @@ def test_report_without_stats_calcs() -> None:
     assert exporter.exported == [content.title + content.intro + "First 10 items: [1.0, 2.0]\n"]
 
 
-def test_properties() -> None:
+def test_content_setter_is_used() -> None:
     report, exporter = _make_report([1.0], [calcs.SumCalc()])
-    assert isinstance(report.formatter, formatters.TextFormatter)
-    assert report.export_handler is exporter
-
     report.content = contents.italian_content
-    assert report.content is contents.italian_content
+    report.report()
+    assert exporter.exported[0].startswith(
+        "Rapporto statistico\nQuesto rapporto riassume le principali statistiche calcolate dai dati di input.\n"
+    )
 
-    new_input = StaticInputHandler([5.0])
-    report.input_handler = new_input
-    assert report.input_handler is new_input
 
-    new_exporter = CapturingExporter()
-    report.export_handler = new_exporter
-    assert report.export_handler is new_exporter
+def test_formatter_is_read_only() -> None:
+    report, _ = _make_report([1.0], [calcs.SumCalc()])
+    with pytest.raises(AttributeError):
+        setattr(report, "formatter", formatters.JsonFormatter())  # setattr: a type checker rejects the direct form
 
 
 def test_stats_calcs_setter_is_used() -> None:

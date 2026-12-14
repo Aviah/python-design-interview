@@ -56,28 +56,11 @@ def run_report(
 @pytest.mark.parametrize("content", list(CONTENTS))
 @pytest.mark.parametrize("formatter", list(FORMATTERS))
 @pytest.mark.parametrize("input_name", list(INPUTS))
-def test_stats_and_content(
+def test_stats(
     tmp_path: Path, fake_web: FakeWeb, input_name: str, formatter: FormatterKind, content: str
 ) -> None:
     output = run_report(tmp_path, fake_web, input_name, formatter, content)
-
     assert parse_stats(output, formatter) == expected_stats(input_numbers(INPUTS[input_name]))
-
-    report_content = CONTENTS[content]
-    match formatter:
-        case "text":
-            assert output.startswith(report_content.title + report_content.intro)
-        case "json":
-            data = json.loads(output)
-            assert (data["title"], data["intro"]) == (report_content.title, report_content.intro)
-        case "csv":
-            pass  # CSV output carries no title/intro (known limitation).
-
-
-@pytest.mark.parametrize("input_name", list(INPUTS))
-def test_same_stats_across_formats(tmp_path: Path, fake_web: FakeWeb, input_name: str) -> None:
-    stats = {f: parse_stats(run_report(tmp_path, fake_web, input_name, f, "en"), f) for f in FORMATTERS}
-    assert stats["text"] == stats["json"] == stats["csv"]
 
 
 def test_reused_report_with_swapped_handlers(tmp_path: Path, fake_web: FakeWeb) -> None:

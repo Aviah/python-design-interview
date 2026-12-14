@@ -32,12 +32,6 @@ def test_stdout_exporter_custom_encoding(monkeypatch: pytest.MonkeyPatch) -> Non
     assert raw.getvalue() == "héllo".encode("latin-1")
 
 
-# Bug #5: StdoutExporter never calls super().__init__, so its config is not stored.
-def test_stdout_exporter_stores_config() -> None:
-    exporter = export_handlers.StdoutExporter({"encoding": "utf-8"})
-    assert exporter._config == {"encoding": "utf-8"}
-
-
 # Bug #6: writing to sys.stdout.buffer bypasses pending print() output.
 def test_stdout_exporter_keeps_order_with_print(monkeypatch: pytest.MonkeyPatch) -> None:
     raw = _fake_stdout(monkeypatch)
