@@ -23,18 +23,24 @@ type Config = dict[str, Any]
 MAX_NUMBERS = 1_000_000
 DECIMAL_PLACES = 2
 
-CONTENT: dict[str, tuple[str, str]] = {  # language -> (title, intro)
+FIRST_ITEMS = 10
+URL_TIMEOUT_SECONDS = 10
+
+CONTENT: dict[str, tuple[str, str, str]] = {  # language -> (title, intro, first-items label)
     "en": (
-        "Statistics Report\n",
-        "This report summarizes the key statistics calculated from the input data.\n",
+        "Statistics Report",
+        "This report summarizes the key statistics calculated from the input data.",
+        "First 10 items",
     ),
     "it": (
-        "Rapporto statistico\n",
-        "Questo rapporto riassume le principali statistiche calcolate dai dati di input.\n",
+        "Rapporto statistico",
+        "Questo rapporto riassume le principali statistiche calcolate dai dati di input.",
+        "Primi 10 elementi",
     ),
     "es": (
-        "Informe estadístico\n",
-        "Este informe resume las principales estadísticas calculadas a partir de los datos de entrada.\n",
+        "Informe estadístico",
+        "Este informe resume las principales estadísticas calculadas a partir de los datos de entrada.",
+        "Primeros 10 elementos",
     ),
 }
 
@@ -56,7 +62,7 @@ def read_web(source: Config) -> Numbers:
         f"?num={source.get('len', 10)}&min={source['min']}&max={source['max']}"
         "&col=1&base=10&format=plain&rnd=new"
     )
-    with urllib.request.urlopen(url) as response:
+    with urllib.request.urlopen(url, timeout=URL_TIMEOUT_SECONDS) as response:
         text = response.read().decode("utf-8")
     return [float(line) for line in text.split()]
 
@@ -114,14 +120,14 @@ def compute(numbers: Numbers, stats: list[str]) -> Results:
 # --- Formatting ---
 
 def format_text(results: Results, language: str, numbers: Numbers) -> str:
-    title, intro = CONTENT[language]
-    first_items = [round(x, DECIMAL_PLACES) for x in numbers[:10]]
+    title, intro, items_label = CONTENT[language]
+    first_items = [round(x, DECIMAL_PLACES) for x in numbers[:FIRST_ITEMS]]
     lines = [f"{name}: {results[name]:.{DECIMAL_PLACES}f}\n" for name in sorted(results)]
-    return title + intro + f"First 10 items: {first_items}\n" + "".join(lines)
+    return f"{title}\n{intro}\n{items_label}: {first_items}\n" + "".join(lines)
 
 
 def format_json(results: Results, language: str, numbers: Numbers) -> str:
-    title, intro = CONTENT[language]
+    title, intro, _ = CONTENT[language]
     stats = {name: round(value, DECIMAL_PLACES) for name, value in results.items()}
     return json.dumps({"title": title, "intro": intro, "stats": stats})
 
@@ -149,7 +155,7 @@ def format_report(fmt: str, results: Results, language: str, numbers: Numbers) -
 # --- Export ---
 
 def write_file(target: Config, text: str) -> None:
-    with open(target["path"], "w", encoding="utf-8") as f:
+    with open(target["path"], "w", encoding="utf-8", newline="") as f:  # the formatter owns the line endings
         f.write(text)
 
 

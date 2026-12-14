@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from python-design-interview!")
+"""Python design interview: see README.md in the repo root."""

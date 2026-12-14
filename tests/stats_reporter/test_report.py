@@ -8,6 +8,7 @@ import pytest
 from exceptions import ValidationError
 from fakes import CapturingExporter, StaticInputHandler
 from report import StatsReport
+from validators import NumbersValidator
 
 
 def _make_report(
@@ -45,7 +46,7 @@ def test_report_without_stats_calcs() -> None:
     assert report.calculate([1.0, 2.0]) == {}
     report.report()
     content = contents.english_content
-    assert exporter.exported == [content.title + content.intro + "First 10 items: [1.0, 2.0]\n"]
+    assert exporter.exported == [f"{content.title}\n{content.intro}\nFirst 10 items: [1.0, 2.0]\n"]
 
 
 def test_content_setter_is_used() -> None:
@@ -53,7 +54,9 @@ def test_content_setter_is_used() -> None:
     report.content = contents.italian_content
     report.report()
     assert exporter.exported[0].startswith(
-        "Rapporto statistico\nQuesto rapporto riassume le principali statistiche calcolate dai dati di input.\n"
+        "Rapporto statistico\n"
+        "Questo rapporto riassume le principali statistiche calcolate dai dati di input.\n"
+        "Primi 10 elementi: [1.0]\n"
     )
 
 
@@ -71,14 +74,26 @@ def test_stats_calcs_setter_is_used() -> None:
     assert "SUM" not in exporter.exported[0]
 
 
-# Bug #1: the stats_calcs getter returns self.stats_calcs and recurses forever.
 def test_stats_calcs_getter() -> None:
     stats = [calcs.SumCalc()]
     report, _ = _make_report([1.0], stats)
     assert report.stats_calcs is stats
 
 
-# Bug #12: STDEV needs at least 2 numbers, but the validator lets 1 through.
+def test_injected_validator_is_used() -> None:
+    report = StatsReport(
+        content=contents.english_content,
+        formatter=formatters.TextFormatter(),
+        input_handler=StaticInputHandler([1.0, 2.0]),
+        export_handler=CapturingExporter(),
+        stats_calcs=[calcs.SumCalc()],
+        validator=NumbersValidator(max_numbers=1),
+    )
+    with pytest.raises(ValidationError, match="Too many numbers"):
+        report.report()
+
+
+# STDEV needs at least 2 numbers: the report asks the validator for the largest minimum among its calcs.
 def test_stdev_with_single_number_is_a_validation_error() -> None:
     report, _ = _make_report([5.0], [calcs.StdevCalc()])
     with pytest.raises(ValidationError):

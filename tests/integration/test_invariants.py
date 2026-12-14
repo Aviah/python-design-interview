@@ -1,4 +1,7 @@
-"""Full reports across input × formatter × content, checked against an independent oracle (no stored files)."""
+"""Full reports across input × formatter × content, checked against stats recomputed from the raw input (no stored files).
+
+This checks wiring, labels and rounding; see `scenarios.expected_stats` for what it does not check.
+"""
 
 import csv
 import io

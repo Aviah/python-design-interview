@@ -48,7 +48,8 @@ class RandomInputHandlerConfig(base.BaseInputConfig):
 
 class RandomInputHandler(base.BaseInputHandler[RandomInputHandlerConfig]):
 
-    DEFAULT_NUMBERS_LEN  = 100
+    DEFAULT_NUMBERS_LEN = 100
+    _len: int
     _min: float | None = None
     _max: float | None = None
 
@@ -66,19 +67,13 @@ class RandomInputHandler(base.BaseInputHandler[RandomInputHandlerConfig]):
         if self._min is not None and self._max is not None:
             return lambda x, y: random.uniform(x, y)
 
-        return lambda x,y: random.random()
+        return lambda x, y: random.random()
 
     def _extract(self, resource: Any) -> Numbers:
 
         return [resource(self._min, self._max) for _ in range(self._len)]
 
-"""
-url = "https://www.random.org/integers/?num=10&min=150&max=975&col=1&base=10&format=plain&rnd=new"
 
-with urllib.request.urlopen(url) as resp:
-    text = resp.read().decode("utf-8")
-
-"""
 class WebInputHandlerConfig(base.BaseInputConfig):
     len: NotRequired[int]
     min: int
@@ -87,9 +82,11 @@ class WebInputHandlerConfig(base.BaseInputConfig):
 
 class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
 
-    DEFAULT_NUMBERS_LEN  = 10
-    _min: float | None
-    _max: float | None
+    DEFAULT_NUMBERS_LEN = 10
+    TIMEOUT_SECONDS = 10
+    _len: int
+    _min: int
+    _max: int
     _url = "https://www.random.org/integers/?num={len_}&min={min_}&max={max_}&col=1&base=10&format=plain&rnd=new"
 
     def __init__(self, config: WebInputHandlerConfig):
@@ -102,7 +99,7 @@ class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
     def _get(self) -> Any:
 
         url = self._url.format(len_=self._len, min_=self._min, max_=self._max)
-        with urllib.request.urlopen(url) as resp:
+        with urllib.request.urlopen(url, timeout=self.TIMEOUT_SECONDS) as resp:
             text = resp.read().decode("utf-8")
 
         return text
@@ -112,9 +109,3 @@ class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
 
         nums: Numbers = [float(line) for line in resource.split()]
         return nums
-
-
-
-
-
-

@@ -6,7 +6,8 @@ with stages decoupled through these interfaces. Protocols could cover part of th
 methods), but not the shared behavior: error wrapping and config handling.
 
 Each public method (read, calculate, formatted, export) wraps failures in its stage's domain error,
-`raise ... from e`: callers see which stage failed, and __cause__ keeps the root cause.
+`raise ... from e`: callers see which stage failed, the error carries the cause's message,
+and __cause__ keeps the root cause itself.
 """
 
 import abc
@@ -70,12 +71,12 @@ class BaseInputHandler[C: BaseInputConfig = BaseInputConfig](abc.ABC):
         try:
             resource = self._get()
         except Exception as e:
-            raise ResourceError from e
+            raise ResourceError(str(e)) from e
 
         try:
             nums: Numbers = self._extract(resource)
         except Exception as e:
-            raise ExtractError from e
+            raise ExtractError(str(e)) from e
 
         return nums
 
@@ -86,7 +87,7 @@ class BaseStatsCalc(abc.ABC):
     min_numbers: int = 1  # Smallest input length this stat is defined for
 
     @abc.abstractmethod
-    def _calculate(self, nums:Numbers) -> float:
+    def _calculate(self, nums: Numbers) -> float:
         """
         Calculate the stat
         """
@@ -101,13 +102,16 @@ class BaseStatsCalc(abc.ABC):
         try:
             return self._calculate(nums)
         except Exception as e:
-            raise StatCalculationError from e
+            raise StatCalculationError(str(e)) from e
 
 
 @dataclasses.dataclass(frozen=True)
 class ReportContent:
+    """The report's texts in one language. Plain text: the formatter adds line breaks and layout."""
+
     title: str
     intro: str
+    first_items_label: str
 
 
 class BaseFormatter(abc.ABC):
@@ -119,11 +123,11 @@ class BaseFormatter(abc.ABC):
     def _formatted(self, results: Results, content: ReportContent, nums: Numbers) -> str:
         ...
 
-    def formatted(self, results: Results, content: ReportContent, nums:Numbers) -> str:
+    def formatted(self, results: Results, content: ReportContent, nums: Numbers) -> str:
         try:
             return self._formatted(results, content, nums)
         except Exception as e:
-            raise FormatError from e
+            raise FormatError(str(e)) from e
 
 
 class BaseExportHandler[C: BaseExportConfig = BaseExportConfig](abc.ABC):
@@ -143,16 +147,12 @@ class BaseExportHandler[C: BaseExportConfig = BaseExportConfig](abc.ABC):
         return copy.copy(self._config)
 
     @abc.abstractmethod
-    def _export(self, report: str):
+    def _export(self, report: str) -> None:
         ...
 
 
-    def export(self, report: str):
+    def export(self, report: str) -> None:
         try:
             self._export(report)
         except Exception as e:
-            raise ExportError from e
-
-
-
-
+            raise ExportError(str(e)) from e

@@ -42,9 +42,9 @@ These are the general ideas this implementation applies. The specifics are in th
 
 **Decoupling through small interfaces.** Each component knows only the narrow interface of what it uses: input produces numbers, a calc turns numbers into one value, a formatter turns results into text, an exporter delivers text. No component knows how another one works, so each can be replaced, tested or extended on its own.
 
-**Extensibility.** Extension points are explicit: a new source, stat, language or format is a new unit written against an existing interface. Existing code stays untouched, and extensions can't break each other. The cost is upfront structure. A lighter alternative registers plain functions in a dispatch table (see [functional_version.md](functional_version.md)): simpler to read, but every extension edits one central module.
+**Extensibility.** Extension points are explicit: a new source, stat, language or format is a new unit written against an existing interface. Existing code stays almost untouched, and extensions can't break each other. The cost is upfront structure. A lighter alternative registers plain functions in a dispatch table (see [functional_version.md](functional_version.md)): simpler to read, but every extension edits one central module.
 
-**Boundaries: I/O at the edges, logic in the core.** Reading and writing (files, network, stdout) live only at the edges, in input and export components. Validation, calculations and formatting are pure in-memory logic: deterministic, easy to test, and unaware of where data comes from or goes to. Configuration is checked at the boundary, when a component is created, so a bad config fails early.
+**Boundaries: I/O at the edges, logic in the core.** Reading and writing (files, network, stdout) live only at the edges, in input and export components. Validation, calculations and formatting are pure in-memory logic: deterministic, easy to test, and unaware of where data comes from or goes to. Configuration is resolved at the boundary, when a component is created: required keys are read and defaults applied there, so a missing key fails early. Checking config *values* (e.g. min ≤ max) is left as a practice exercise.
 
 **Well-defined functions.** Each function has one job, explicit inputs and an explicit output. Public methods define the contract; protected hooks hold the varying part. Defaults are resolved once, in one place.
 
@@ -58,7 +58,7 @@ These are the general ideas this implementation applies. The specifics are in th
 
 **SOLID:**
 - **Single responsibility:** fetching, validating, calculating, formatting and delivering are separate.
-- **Open/closed:** add a source, stat, language or format by adding code, not by changing existing code.
+- **Open/closed:** add a source, stat, language or format by adding code, not by changing existing code. One exception: a new stat also adds its name to the `StatName` type, the price of statically checked labels.
 - **Liskov substitution:** any implementation can replace another behind the same interface. Configuration differs per implementation, so it goes through the constructor, not the shared interface.
 - **Interface segregation:** each interface is minimal for its clients.
 - **Dependency inversion:** the report depends on abstractions, not on concrete sources or formats.

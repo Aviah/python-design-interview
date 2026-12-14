@@ -23,4 +23,4 @@ class ExportError(StatsReporterError):
 
 
 class ValidationError(StatsReporterError):
-    """"The list on numbers failed validation"""
+    """The number sequence failed validation"""

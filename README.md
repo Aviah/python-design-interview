@@ -2,14 +2,14 @@
 
 When AI agents write most of the code, software design skills matter more than ever.
 
-This repo offers Python interview and practice exercises on software design, for developers who work with AI coding agents. The focus is on seeing the bigger picture and keeping software simple, maintainable and extensible.
+This repo offers a Python software design exercise, for interviews and practice, for developers who work with AI coding agents. The focus is on seeing the bigger picture and keeping software simple, maintainable and extensible.
 
 ## Why design matters more with coding agents
 
 Agents are fast at writing code inside a structure. Choosing the structure is still the developer's job, and it decides how well the agents work.
 
 - **Better agent work.** Clear components with small interfaces give an agent a small, well-defined context. A change lands in one well-defined place instead of spreading across the codebase: "add a Markdown formatter" means one new class against one interface. A tangled design forces the agent to read and change code everywhere, which is where mistakes creep in.
-- **Safe autonomous work.** Explicit extension points (a new input source, stat, language or format) let an agent add features without editing existing code, and that limits the blast radius. Type hints, typed configs and a strong test suite are guardrails the agent can run on its own: a change that type-checks and passes the tests is much more likely to be right.
+- **Safe autonomous work.** Explicit extension points (a new input source, stat, language or format) let an agent add features with little or no change to existing code, and that limits the blast radius. Type hints, typed configs and a strong test suite are guardrails the agent can run on its own: a change that type-checks and passes the tests is much more likely to be right.
 - **The human stays in the loop.** When decisions are explicit in the design, the human reviews *decisions*, not walls of code. Small, focused diffs are easy to check. Stage-specific errors show where something failed. The design is the shared map that lets a human steer, review and trust agent output quickly.
 
 In short: good design turns an agent from a fast typist into a reliable collaborator, and keeps the human in control.
@@ -57,6 +57,7 @@ uv sync                                   # create the environment
 uv run pytest                             # all tests, with coverage
 uv run pytest -m integration --no-cov     # integration tests only
 uv check                                  # type check (ty)
+uv run ruff check                         # lint
 ```
 
 Integration blueprints:
@@ -70,4 +71,4 @@ uv run python src/python_design_interview/stats_reporter/runners.py     # OO ver
 uv run python src/python_design_interview/stats_functional/report.py    # functional version
 ```
 
-`runners.py` wires a few example reports together: it prints some to stdout, writes others to `/tmp`, and one fetches numbers from random.org (so it needs network access). The functional demo prints one random report to stdout.
+`runners.py` wires a few example reports together: it prints some to stdout, writes others to the system temp directory (and prints their paths), and one fetches numbers from random.org (it's skipped with a message when there is no network access). The functional demo prints one random report to stdout.

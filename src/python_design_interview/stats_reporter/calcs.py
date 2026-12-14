@@ -26,7 +26,7 @@ class MedianCalc(base.BaseStatsCalc):
 
     _label = 'MEDIAN'
 
-    def _calculate(self, nums:Numbers) -> float:
+    def _calculate(self, nums: Numbers) -> float:
 
         return statistics.median(nums)
 
@@ -35,7 +35,7 @@ class MinCalc(base.BaseStatsCalc):
 
     _label = 'MIN'
 
-    def _calculate(self, nums:Numbers) -> float:
+    def _calculate(self, nums: Numbers) -> float:
 
         return min(nums)
 

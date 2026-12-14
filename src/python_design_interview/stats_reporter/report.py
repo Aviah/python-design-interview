@@ -31,20 +31,22 @@ class StatsReport[F: base.BaseFormatter]:
             input_handler: base.BaseInputHandler,
             export_handler: base.BaseExportHandler,
             stats_calcs: Sequence[base.BaseStatsCalc],
-    ):
+            validator: NumbersValidator | None = None,
+    ) -> None:
         self._content = content
         self._formatter = formatter
         self._input_handler = input_handler
         self._export_handler = export_handler
         self._stats_calcs = stats_calcs
-        self._validator = NumbersValidator()
+        # The same checks suit every input, so the validator has a default; pass one to change the limits.
+        self._validator = validator or NumbersValidator()
 
     @property
     def content(self) -> base.ReportContent:
         return self._content
 
     @content.setter
-    def content(self, content: base.ReportContent):
+    def content(self, content: base.ReportContent) -> None:
         self._content = content
 
     @property
@@ -56,7 +58,7 @@ class StatsReport[F: base.BaseFormatter]:
         return self._input_handler
 
     @input_handler.setter
-    def input_handler(self, input_handler: base.BaseInputHandler):
+    def input_handler(self, input_handler: base.BaseInputHandler) -> None:
         self._input_handler = input_handler
 
     @property
@@ -64,7 +66,7 @@ class StatsReport[F: base.BaseFormatter]:
         return self._export_handler
 
     @export_handler.setter
-    def export_handler(self, export_handler: base.BaseExportHandler):
+    def export_handler(self, export_handler: base.BaseExportHandler) -> None:
         self._export_handler = export_handler
 
     @property
@@ -72,7 +74,7 @@ class StatsReport[F: base.BaseFormatter]:
         return self._stats_calcs
 
     @stats_calcs.setter
-    def stats_calcs(self, stats_calcs: Sequence[base.BaseStatsCalc]):
+    def stats_calcs(self, stats_calcs: Sequence[base.BaseStatsCalc]) -> None:
         self._stats_calcs = stats_calcs
 
     def calculate(self, nums: Numbers) -> Results:
@@ -83,13 +85,10 @@ class StatsReport[F: base.BaseFormatter]:
 
         return results
 
-    def report(self):
+    def report(self) -> None:
         nums: Numbers = self.input_handler.read()
         min_numbers = max((calc.min_numbers for calc in self._stats_calcs), default=1)
         self._validator.validate(nums, min_numbers=min_numbers)
         results: Results = self.calculate(nums)
         formatted: str = self.formatter.formatted(results, self.content, nums)
         self.export_handler.export(formatted)
-
-
-

@@ -112,7 +112,7 @@ def test_random_custom_range() -> None:
     assert all(10.0 <= n <= 20.0 for n in nums)
 
 
-# Bug #3: `if self._min:` treats a range starting at 0 as "no range".
+# A truthiness check (`if self._min:`) would treat a range starting at 0 as "no range".
 def test_random_range_starting_at_zero() -> None:
     random.seed(0)
     nums = input_handlers.RandomInputHandler({"len": 50, "range": (0.0, 100.0)}).read()
@@ -125,7 +125,7 @@ def test_web_extract() -> None:
     assert handler._extract("1\n2\n10\n") == [1.0, 2.0, 10.0]
 
 
-# Bug #8: validation relies on `assert`, which `python -O` strips.
+# The type check must be a real raise: an `assert` would be stripped by `python -O`.
 def test_json_not_a_list_under_optimize(tmp_path: Path) -> None:
     file = _write_json(tmp_path / "nums.json", {"numbers": [1.0]})
     code = f"import input_handlers; input_handlers.JsonInputHandler({{'file': {file!r}}}).read()"

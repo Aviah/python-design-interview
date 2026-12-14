@@ -36,3 +36,4 @@ def test_errors_are_wrapped_with_cause(
     with pytest.raises(wrapper) as exc_info:
         call()
     assert isinstance(exc_info.value.__cause__, cause)
+    assert str(exc_info.value) == str(exc_info.value.__cause__)  # the wrapper carries the cause's message

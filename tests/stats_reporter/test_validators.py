@@ -13,6 +13,7 @@ def _rejected(nums: Any, message: str, validator: NumbersValidator | None = None
     cause = exc_info.value.__cause__
     assert isinstance(cause, ValueError)
     assert message in str(cause)
+    assert str(exc_info.value) == str(cause)  # the domain error carries the cause's message
 
 
 def test_valid_numbers_pass() -> None:
@@ -29,15 +30,11 @@ def test_default_max_numbers() -> None:
 
 
 def test_exactly_max_numbers_pass() -> None:
-    validator = NumbersValidator()
-    validator._max_numbers = 3
-    validator.validate([1.0, 2.0, 3.0])
+    NumbersValidator(max_numbers=3).validate([1.0, 2.0, 3.0])
 
 
 def test_too_many_numbers() -> None:
-    validator = NumbersValidator()
-    validator._max_numbers = 2
-    _rejected([1.0, 2.0, 3.0], "Too many numbers", validator)
+    _rejected([1.0, 2.0, 3.0], "Too many numbers", NumbersValidator(max_numbers=2))
 
 
 def test_empty_numbers_rejected() -> None:
@@ -45,9 +42,7 @@ def test_empty_numbers_rejected() -> None:
 
 
 def test_empty_numbers_allowed_when_configured() -> None:
-    validator = NumbersValidator()
-    validator._allow_empty = True
-    validator.validate([])
+    NumbersValidator(allow_empty=True).validate([])
 
 
 def test_min_numbers() -> None:

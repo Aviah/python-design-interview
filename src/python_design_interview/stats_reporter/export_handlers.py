@@ -11,6 +11,7 @@ class FileExporterConfig(base.BaseExportConfig):
 
 class FileExporter(base.BaseExportHandler[FileExporterConfig]):
 
+    ENCODING = 'utf-8'
     _path: Path
 
     def __init__(self, config: FileExporterConfig):
@@ -18,9 +19,10 @@ class FileExporter(base.BaseExportHandler[FileExporterConfig]):
         super().__init__(config)
         self._path = Path(self._config['file'])
 
-    def _export(self, report: str):
+    def _export(self, report: str) -> None:
 
-        with open(self._path, 'w') as f:
+        # newline='': the formatter owns the line endings (CSV brings its own)
+        with open(self._path, 'w', encoding=self.ENCODING, newline='') as f:
             f.write(report)
 
 class StdoutExporterConfig(base.BaseExportConfig):
@@ -38,17 +40,9 @@ class StdoutExporter(base.BaseExportHandler[StdoutExporterConfig]):
         self._encoding = self._config.get('encoding', self.DEFAULT_ENCODING)
 
 
-    def _export(self, report: str):
+    def _export(self, report: str) -> None:
 
         # Flush pending text output first so the raw bytes keep their order relative to print().
         sys.stdout.flush()
         sys.stdout.buffer.write(report.encode(self._encoding))
         sys.stdout.buffer.flush()
-
-
-
-
-
-
-
-

@@ -26,3 +26,4 @@ You can do them yourself, or direct a coding agent and review whether its change
 6. **Immutable report:** remove the setters and support changes through `with_*` methods that return a new report. What happens to the type parameters?
 7. **Presentation options:** make the decimal places configurable per report. Formatter config, or report config?
 8. **Failure behavior:** a web source is flaky. Add retries without touching the other handlers. Where does retry logic fit in the get/extract split?
+9. **Config validation:** reject a bad config (a web `min` above `max`, a negative `len`) when the handler is created. Which error should it raise?

@@ -32,7 +32,7 @@ def test_calc_error_is_wrapped() -> None:
         calcs.AvgCalc().calculate([])
 
 
-# Bug #9: `raise StatCalculationError` without `from e` drops the original cause.
+# The wrapper must chain with `from e`, or the original cause is lost.
 def test_calc_error_keeps_original_cause() -> None:
     with pytest.raises(StatCalculationError) as exc_info:
         calcs.AvgCalc().calculate([])
