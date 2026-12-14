@@ -61,7 +61,8 @@ class RandomInputHandler(base.BaseInputHandler[RandomInputHandlerConfig]):
             self._min, self._max = range_
 
     def _get(self) -> Any:
-
+        # The "resource" is a sampler function. It's a slightly forced fit, but it keeps the
+        # get/extract contract, so a failure still maps to its pipeline stage.
         if self._min is not None and self._max is not None:
             return lambda x, y: random.uniform(x, y)
 

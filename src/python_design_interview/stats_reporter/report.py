@@ -6,6 +6,16 @@ from validators import  NumbersValidator
 
 
 class StatsReport[F: base.BaseFormatter]:
+    """
+    The pipeline: read -> validate -> calculate -> format -> export.
+
+    Generics are shown on the formatter only: it defines the report's kind, so it's a fixed,
+    read-only type parameter. Content, handlers and calcs are typed by their base classes and
+    can be swapped through setters.
+
+    Which parts can be swapped, and whether the report is immutable, are separate design decisions.
+    Either way is easy to support: more type parameters, or no setters and `with_*` copies instead.
+    """
 
     _content: base.ReportContent
     _formatter: F

@@ -1,3 +1,14 @@
+"""
+Abstract interfaces for each pipeline stage: input -> calc -> format -> export.
+
+Plain ABC inheritance (not Protocols) is a deliberate choice: one familiar OO style for the demo,
+with stages decoupled through these interfaces. Protocols could cover part of this (the abstract
+methods), but not the shared behavior: error wrapping and config handling.
+
+Each public method (read, calculate, formatted, export) wraps failures in its stage's domain error,
+`raise ... from e`: callers see which stage failed, and __cause__ keeps the root cause.
+"""
+
 import abc
 import copy
 import dataclasses
@@ -18,6 +29,9 @@ class BaseInputHandler[C: BaseInputConfig = BaseInputConfig](abc.ABC):
     """
     Configure once, use many times. Subclasses call super().__init__(config) first,
     then derive their own attributes from self._config.
+
+    Each subclass has its own config type (C), so config goes through __init__, not a shared interface.
+    A uniform `config` mapping also makes it easy to build handlers from external config (JSON, YAML).
     """
 
     _config: C
@@ -96,6 +110,9 @@ class ReportContent:
 
 
 class BaseFormatter(abc.ABC):
+    """
+    A formatter gets all the report data and uses what it needs (e.g. CSV ignores content).
+    """
 
     @abc.abstractmethod
     def _formatted(self, results: Results, content: ReportContent, nums: Numbers) -> str:
