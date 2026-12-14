@@ -7,7 +7,7 @@ The same task as the OO version in `src/python_design_interview/stats_reporter/`
 - **Plain functions and plain data.** Numbers are lists, configs are plain dicts, results are a `dict[str, float]`.
 - **Dispatch by name.** Small dicts map a name to a function (`"json"` → `read_json`, `"csv"` → `format_csv`). There are no class hierarchies or base classes.
 - **Short, single-purpose functions** that a reviewer can follow top to bottom in one file.
-- **Built-in exceptions.** `FileNotFoundError`, `json.JSONDecodeError` and `ValueError` (with a clear message) propagate as they are. There are no domain errors.
+- **Built-in exceptions.** `FileNotFoundError`, `json.JSONDecodeError`, `TypeError` and `ValueError` (with a clear message) propagate as they are. There are no domain errors.
 - **Independent.** It has its own language strings and shares no code with the OO version.
 
 ## Structure

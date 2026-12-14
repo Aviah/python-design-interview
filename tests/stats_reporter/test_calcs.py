@@ -1,9 +1,8 @@
 import statistics
 
-import pytest
-
 import base
 import calcs
+import pytest
 from exceptions import StatCalculationError
 
 # Asymmetric data: every stat has a distinct value, so swapped calcs are caught.

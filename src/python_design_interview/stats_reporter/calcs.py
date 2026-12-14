@@ -3,6 +3,7 @@ import statistics
 import base
 from type_defs import Numbers
 
+
 class SumCalc(base.BaseStatsCalc):
 
     _label = 'SUM'

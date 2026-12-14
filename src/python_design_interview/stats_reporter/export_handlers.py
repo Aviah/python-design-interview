@@ -4,6 +4,7 @@ from typing import NotRequired
 
 import base
 
+
 class FileExporterConfig(base.BaseExportConfig):
     file: str
 

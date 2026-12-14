@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 
 import base
-from type_defs import Results, Numbers
-from validators import  NumbersValidator
+from type_defs import Numbers, Results
+from validators import NumbersValidator
 
 
 class StatsReport[F: base.BaseFormatter]:

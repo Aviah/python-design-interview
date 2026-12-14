@@ -1,7 +1,6 @@
 from typing import Any
 
 import pytest
-
 import validators
 from exceptions import ValidationError
 from validators import NumbersValidator

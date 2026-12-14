@@ -46,7 +46,7 @@ def read_json(source: Config) -> Numbers:
         data = json.load(f)
     numbers = data[source["key"]] if source.get("key") else data
     if not isinstance(numbers, list):
-        raise ValueError("JSON content is not a list")
+        raise TypeError("JSON content is not a list")
     return numbers
 
 

@@ -9,9 +9,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-import pytest
-
 import input_handlers
+import pytest
 from exceptions import ExtractError, ResourceError
 
 STATS_REPORTER_DIR = Path(input_handlers.__file__).parent
@@ -131,6 +130,6 @@ def test_json_not_a_list_under_optimize(tmp_path: Path) -> None:
     file = _write_json(tmp_path / "nums.json", {"numbers": [1.0]})
     code = f"import input_handlers; input_handlers.JsonInputHandler({{'file': {file!r}}}).read()"
     env = {**os.environ, "PYTHONPATH": str(STATS_REPORTER_DIR)}
-    result = subprocess.run([sys.executable, "-O", "-c", code], env=env, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, "-O", "-c", code], env=env, capture_output=True, text=True, check=False)
     assert result.returncode != 0
     assert "ExtractError" in result.stderr

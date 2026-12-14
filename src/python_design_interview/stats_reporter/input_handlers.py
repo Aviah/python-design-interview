@@ -2,7 +2,7 @@ import json
 import random
 import urllib.request
 from pathlib import Path
-from typing import Any, NotRequired, Optional
+from typing import Any, NotRequired
 
 import base
 from type_defs import Numbers
@@ -16,7 +16,7 @@ class JsonInputHandlerConfig(base.BaseInputConfig):
 class JsonInputHandler(base.BaseInputHandler[JsonInputHandlerConfig]):
 
     _path: Path
-    _key: Optional[str] = None
+    _key: str | None = None
 
     def __init__(self, config: JsonInputHandlerConfig):
 
@@ -49,8 +49,8 @@ class RandomInputHandlerConfig(base.BaseInputConfig):
 class RandomInputHandler(base.BaseInputHandler[RandomInputHandlerConfig]):
 
     DEFAULT_NUMBERS_LEN  = 100
-    _min: Optional[float] = None
-    _max: Optional[float] = None
+    _min: float | None = None
+    _max: float | None = None
 
     def __init__(self, config: RandomInputHandlerConfig):
 
@@ -88,8 +88,8 @@ class WebInputHandlerConfig(base.BaseInputConfig):
 class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
 
     DEFAULT_NUMBERS_LEN  = 10
-    _min: Optional[float]
-    _max: Optional[float]
+    _min: float | None
+    _max: float | None
     _url = "https://www.random.org/integers/?num={len_}&min={min_}&max={max_}&col=1&base=10&format=plain&rnd=new"
 
     def __init__(self, config: WebInputHandlerConfig):

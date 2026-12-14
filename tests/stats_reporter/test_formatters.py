@@ -1,9 +1,8 @@
 import json
 
-import pytest
-
 import base
 import formatters
+import pytest
 from exceptions import FormatError
 from fakes import FailingFormatter
 from type_defs import Results

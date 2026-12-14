@@ -2,15 +2,14 @@
 
 from pathlib import Path
 
-import pytest
-
 import export_handlers
+import pytest
 from scenarios import (
     BLUEPRINT_SCENARIOS,
     INPUTS,
     BlueprintCheck,
-    Scenario,
     FakeWeb,
+    Scenario,
     WebInput,
     file_exporter,
     make_report,

@@ -1,11 +1,10 @@
 from collections.abc import Sequence
 
-import pytest
-
 import base
 import calcs
 import contents
 import formatters
+import pytest
 from exceptions import ValidationError
 from fakes import CapturingExporter, StaticInputHandler
 from report import StatsReport
@@ -61,7 +60,7 @@ def test_content_setter_is_used() -> None:
 def test_formatter_is_read_only() -> None:
     report, _ = _make_report([1.0], [calcs.SumCalc()])
     with pytest.raises(AttributeError):
-        setattr(report, "formatter", formatters.JsonFormatter())  # setattr: a type checker rejects the direct form
+        setattr(report, "formatter", formatters.JsonFormatter())  # noqa: B010 - a type checker rejects the direct form
 
 
 def test_stats_calcs_setter_is_used() -> None:

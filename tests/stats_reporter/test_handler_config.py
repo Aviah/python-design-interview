@@ -3,10 +3,9 @@
 from collections.abc import Callable
 from typing import Any
 
-import pytest
-
 import export_handlers
 import input_handlers
+import pytest
 
 type Factory = Callable[[Any], Any]
 

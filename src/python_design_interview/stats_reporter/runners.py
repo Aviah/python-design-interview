@@ -1,10 +1,10 @@
 from pathlib import Path
 
-import contents
-import formatters
-import export_handlers
-import input_handlers
 import calcs
+import contents
+import export_handlers
+import formatters
+import input_handlers
 from report import StatsReport
 
 DATA_DIR = Path(__file__).resolve().parent / "data"

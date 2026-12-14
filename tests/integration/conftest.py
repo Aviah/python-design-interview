@@ -8,7 +8,6 @@ from types import TracebackType
 from typing import Any, Self
 
 import pytest
-
 from scenarios import BlueprintCheck, FakeWeb
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

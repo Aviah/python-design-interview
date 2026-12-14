@@ -5,10 +5,11 @@ import json
 from base import BaseFormatter, ReportContent
 from type_defs import Numbers, Results, StatName
 
+
 class TextFormatter(BaseFormatter):
 
     DECIMAL_PLACES = 2
-    LINE_FORMAT = "{{label}}: {{value:.{decimal_places}f}}\n".format(decimal_places=DECIMAL_PLACES)
+    LINE_FORMAT = f"{{label}}: {{value:.{DECIMAL_PLACES}f}}\n"
 
     def _rows(self, results: Results):
         k: StatName

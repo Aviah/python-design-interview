@@ -8,14 +8,13 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-
 from scenarios import (
     CONTENTS,
     EXTENSIONS,
     FORMATTERS,
     INPUTS,
-    FormatterKind,
     FakeWeb,
+    FormatterKind,
     WebInput,
     expected_stats,
     file_exporter,

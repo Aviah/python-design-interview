@@ -4,8 +4,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
-from python_design_interview.stats_functional import report as functional
 from scenarios import (
     BLUEPRINT_SCENARIOS,
     DATA_DIR,
@@ -17,6 +15,8 @@ from scenarios import (
     Scenario,
     WebInput,
 )
+
+from python_design_interview.stats_functional import report as functional
 
 pytestmark = pytest.mark.integration
 

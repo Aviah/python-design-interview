@@ -1,7 +1,6 @@
 from collections.abc import Callable
 
 import pytest
-
 from exceptions import ExportError, ExtractError, ResourceError, StatsReporterError
 from fakes import (
     CapturingExporter,

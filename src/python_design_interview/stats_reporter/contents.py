@@ -9,7 +9,6 @@ from lang import (
     SPANISH_TITLE,
 )
 
-
 # Content
 english_content = ReportContent(title=ENGLISH_TITLE, intro=ENGLISH_INTRO)
 italian_content = ReportContent(title=ITALIAN_TITLE, intro=ITALIAN_INTRO)

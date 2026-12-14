@@ -2,9 +2,8 @@ import io
 import sys
 from pathlib import Path
 
-import pytest
-
 import export_handlers
+import pytest
 
 
 def _fake_stdout(monkeypatch: pytest.MonkeyPatch) -> io.BytesIO:

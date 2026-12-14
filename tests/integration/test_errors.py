@@ -4,11 +4,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 import base
 import contents
 import input_handlers
+import pytest
 from exceptions import (
     ExportError,
     ExtractError,
