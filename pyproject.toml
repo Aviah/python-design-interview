@@ -33,6 +33,7 @@ dev = [
 testpaths = ["tests"]
 pythonpath = ["src/python_design_interview/stats_reporter"]
 addopts = "--cov --cov-report=term-missing"
+markers = ["integration: end-to-end report tests (tests/integration)"]
 
 [tool.coverage.run]
 source = ["src/python_design_interview/stats_reporter"]

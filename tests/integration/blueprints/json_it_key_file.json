@@ -1,0 +1,13 @@
+{
+  "title": "Rapporto statistico\n",
+  "intro": "Questo rapporto riassume le principali statistiche calcolate dai dati di input.\n",
+  "stats": {
+    "SUM": 9636891.75,
+    "AVG": 1204611.47,
+    "MEDIAN": 1186728.64,
+    "MIN": 987654.32,
+    "MAX": 1500000.0,
+    "COUNT": 8,
+    "STDEV": 203176.05
+  }
+}

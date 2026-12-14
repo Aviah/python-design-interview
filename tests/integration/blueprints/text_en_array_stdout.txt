@@ -1,0 +1,10 @@
+Statistics Report
+This report summarizes the key statistics calculated from the input data.
+First 10 items: [12.5, -3.25, 7.0, 0.0, -18.75, 42.12, 3.3, -0.5, 25.0, 9.99]
+AVG: 7.10
+COUNT: 12.00
+MAX: 42.12
+MEDIAN: 5.15
+MIN: -18.75
+STDEV: 15.83
+SUM: 85.17
