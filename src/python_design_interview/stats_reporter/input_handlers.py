@@ -25,17 +25,16 @@ class JsonInputHandler(base.BaseInputHandler):
         super().__init__(config)
 
     def _get(self) -> Any:
-
-        with open(self._path) as f:
-            file_content = json.load(f)
-        return file_content
+        """Fetch only: the raw file text. Parsing is part of extraction."""
+        return self._path.read_text(encoding="utf-8")
 
     def _extract(self, resource: Any) -> Numbers:
+        data = json.loads(resource)
         nums: Numbers
         if self._key:
-            nums = resource[self._key]
+            nums = data[self._key]
         else:
-            nums = resource
+            nums = data
 
         if not isinstance(nums, list):
             raise TypeError("JSON file content is not a list")

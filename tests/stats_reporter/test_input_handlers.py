@@ -56,6 +56,14 @@ def test_random_default_len() -> None:
     assert len(input_handlers.RandomInputHandler({}).read()) == 100
 
 
+def test_json_malformed_is_extract_error(tmp_path: Path) -> None:
+    path = tmp_path / "nums.json"
+    path.write_text("[1.0, 2.0,")
+    with pytest.raises(ExtractError) as exc_info:
+        input_handlers.JsonInputHandler({"file": str(path)}).read()
+    assert isinstance(exc_info.value.__cause__, json.JSONDecodeError)
+
+
 def test_json_missing_key(tmp_path: Path) -> None:
     file = _write_json(tmp_path / "nums.json", {"numbers": [1.0]})
     with pytest.raises(ExtractError):
