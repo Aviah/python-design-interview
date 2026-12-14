@@ -1,38 +1,68 @@
-
-
-
 # Design considerations
 
-A few discussion points.
+Questions worth discussing. Try to answer them for your own design before reading the second part.
 
-* Top level object: Reporter?
+**Structure**
+* What is the top-level object: a reporter, or a report?
+* What are the second-level components: input handlers, calculators, formatters, exporters?
+* Which methods does each component expose to the others? What is each component's interface for its clients?
+* What is fixed in code, and what is chosen at runtime? Inputs, calculations, formats and languages can probably be mixed and matched at runtime from predefined components.
+* Abstract base classes or Protocols? Inheritance or composition?
 
-* 2nd level: Input handler, exporter, calculator, formatter?
+**Coordination and state**
+* How does the report coordinate its components? Does it receive configs and build the components itself, receive ready-made components (strategy via dependency injection), allow swapping them through setters, or use a declarative setup?
+* Is the report mutable? Is it built once for a specific report, or can it be updated?
+* What state do input and output components hold? One instance per report, or one per target and config, like a service configured once that serves many reports?
 
-* What validations do we need? where does it go? Validation is related to configs (e.g. min/max provided to the input handler)? Global, always run validation?
+**Configuration**
+* Each input source and export target works differently and probably needs its own config. How do you keep them separate, easy to extend, and still uniform?
 
-* The validation of the extracted number sequence is the same for all inputs
+**Validation**
+* What needs validating, and where? Some checks belong to configs (e.g. min/max for an input handler); others apply to every input.
+* Validating the extracted number sequence is the same for all inputs. Where does that live?
 
-* Probably each input source and export target works differently, and requires separate different config
+**Errors**
+* When something breaks, can you tell where: opening the resource, extracting the numbers, validating, calculating, formatting or exporting?
+* How do you keep a consistent interface and consistent top-level exceptions while letting each implementation differ? Hooks? A template method?
 
-* Separate and easily extend input sources and export targets, with different configs
+**Formatting and export**
+* How do the formatter and the exporter share responsibility? Who sets the encoding?
+* Several output formats, each exportable to several targets: how do you send one formatted report to more than one target?
 
-* Multiple output formats, each can be exported to multiple export targets
+**Typing and testing**
+* How do you keep static type checking as complete as possible despite the extensibility? Consider `Literal` types for labels and `TypedDict` for configs.
+* How do you test it? What makes a test meaningful, rather than just passing?
 
-* How the "Report" entity coordinates the next level components like formatters, calculators, exporters? should it get the configs and instantiate? accept them on init (strategy via dep. injection)? add set methods that allows to dynamically change them? with declarative syntax?
 
-* The report entity is mutable? created once as a factory for specific report? updatable?
+# Principles behind the answers
 
-* Isolate errors when things break, pinpoint exception when opening a resource, extract the sequence, validate it, etc
+These are the general ideas this implementation applies. The specifics are in the code, where short comments mark the deliberate trade-offs. They're one reasonable set of answers, not the only one.
 
-* Keep consistent interface and top level exceptions, yet allow to override the implementation. Hooks? template?
+**Composition and dependency injection.** The report is assembled from small, independent components passed in from outside, not built internally from configs. Behavior comes from *which* components you combine, not from flags and branches. New behavior means a new component, not an edit to existing ones.
 
-* What methods are known and used by other components? clear interface for client for each component
+**Decoupling through small interfaces.** Each component knows only the narrow interface of what it uses: input produces numbers, a calc turns numbers into one value, a formatter turns results into text, an exporter delivers text. No component knows how another one works, so each can be replaced, tested or extended on its own.
 
-* What is structurally defined by code, what is set on run time? composition? Probably the mix and match of input, format, selected calculations and lang may be flexibly selected at runtime, using predefined components. 
+**Boundaries: I/O at the edges, logic in the core.** Reading and writing (files, network, stdout) live only at the edges, in input and export components. Validation, calculations and formatting are pure in-memory logic: deterministic, easy to test, and unaware of where data comes from or goes to. Configuration is checked at the boundary, when a component is created, so a bad config fails early.
 
-* What is the state of the input/output instances? one per report? per target and config, like a service that is configured on initialization and serve multiple reports?
+**Well-defined functions.** Each function has one job, explicit inputs and an explicit output. Public methods define the contract; protected hooks hold the varying part. Defaults are resolved once, in one place.
 
-* How responsibility is shared between "formatter" and "exporter"? e.g. who sets encoding? How can formatted output dispatched to multiple export targets?
+**Domain exceptions.** Each pipeline stage raises its own exception, all under one base exception. Callers can tell *where* something failed and handle the domain errors together, while `raise ... from e` keeps the root cause for debugging. The trade-off: catching the base exception also catches real bugs, wrapped.
 
-* Allow static type checkers to cover as much as possible despite the extensibility, consider literals typing for the labels, and type dict for the configs
+**Design patterns, used where they earn their place:**
+- **Pipeline:** a fixed sequence of stages, each with one responsibility.
+- **Strategy:** interchangeable implementations behind one interface (sources, calcs, formats, targets).
+- **Template method:** the base class owns the stable flow and the error handling; subclasses fill in hooks.
+- **Dependency injection:** components are created outside and handed in.
+
+**SOLID:**
+- **Single responsibility:** fetching, validating, calculating, formatting and delivering are separate.
+- **Open/closed:** add a source, stat, language or format by adding code, not by changing existing code.
+- **Liskov substitution:** any implementation can replace another behind the same interface. Configuration differs per implementation, so it goes through the constructor, not the shared interface.
+- **Interface segregation:** each interface is minimal for its clients.
+- **Dependency inversion:** the report depends on abstractions, not on concrete sources or formats.
+
+**Explicit decisions about change.** What is fixed and what can be swapped, and what is immutable, are design decisions; each one should be deliberate, visible and enforced. A type parameter can fix a component; immutability can be enforced by the code, not just by convention.
+
+**Types as part of the design.** `Literal` labels, typed configs and generics let a static type checker verify much of the wiring, even in an extensible design. The types document the contracts.
+
+**Tests that reflect the design.** Clear boundaries make each component testable in isolation, with only its neighbors replaced. Good tests check behavior against independently known answers, not internals or values recomputed by the same code. End-to-end tests confirm the parts fit together, and that failures happen at the right stage without side effects.
