@@ -1,4 +1,5 @@
-from typing import *
+from collections.abc import Sequence
+
 import base
 from type_defs import Results, Numbers
 from validators import  NumbersValidator

@@ -28,12 +28,12 @@ class StdoutExporterConfig(base.BaseExportConfig):
 
 class StdoutExporter(base.BaseExportHandler):
 
-    DEFAULT_ENCODDING = 'utf-8'
+    DEFAULT_ENCODING = 'utf-8'
     _encoding: str
 
     def __init__(self, config: StdoutExporterConfig):
 
-        self._encoding = config.get('encoding', self.DEFAULT_ENCODDING)
+        self._encoding = config.get('encoding', self.DEFAULT_ENCODING)
         super().__init__(config)
 
 

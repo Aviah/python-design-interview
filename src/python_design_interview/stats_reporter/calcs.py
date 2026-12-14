@@ -1,8 +1,6 @@
-from typing import cast
+import statistics
 
 import base
-import statistics
-import math
 from type_defs import Numbers
 
 class SumCalc(base.BaseStatsCalc):

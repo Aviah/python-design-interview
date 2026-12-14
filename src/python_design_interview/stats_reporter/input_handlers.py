@@ -2,9 +2,10 @@ import json
 import random
 import urllib.request
 from pathlib import Path
+from typing import Any, NotRequired, Optional
 
 import base
-from type_defs import *
+from type_defs import Numbers
 
 
 class JsonInputHandlerConfig(base.BaseInputConfig):

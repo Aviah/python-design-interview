@@ -1,10 +1,9 @@
 import csv
 import io
 import json
-import urllib.request
 
 from base import BaseFormatter, ReportContent
-from type_defs import *
+from type_defs import Numbers, Results, StatName
 
 class TextFormatter(BaseFormatter):
 

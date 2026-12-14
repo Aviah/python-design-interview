@@ -1,7 +1,7 @@
 import math
 
-from type_defs import *
-from exceptions import  ValidationError
+from exceptions import ValidationError
+from type_defs import Numbers
 
 
 MAX_NUMBERS = 1_000_000

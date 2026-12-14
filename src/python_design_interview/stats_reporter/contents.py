@@ -1,6 +1,13 @@
 
-from base import  ReportContent
-from lang import *
+from base import ReportContent
+from lang import (
+    ENGLISH_INTRO,
+    ENGLISH_TITLE,
+    ITALIAN_INTRO,
+    ITALIAN_TITLE,
+    SPANISH_INTRO,
+    SPANISH_TITLE,
+)
 
 
 # Content

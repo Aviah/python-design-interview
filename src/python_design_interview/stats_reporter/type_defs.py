@@ -1,4 +1,5 @@
-from typing import *
+from collections.abc import Sequence
+from typing import Literal
 
 
 type Numbers = Sequence[float]
