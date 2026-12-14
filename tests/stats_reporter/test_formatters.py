@@ -14,6 +14,7 @@ RESULTS: Results = {"SUM": 6.734, "MAX": 3.5}
 
 def test_text_formatter() -> None:
     output = formatters.TextFormatter().formatted(RESULTS, CONTENT, NUMS)
+    # fmt: off
     assert output == (
         "Title\n"
         "Intro\n"
@@ -21,6 +22,7 @@ def test_text_formatter() -> None:
         "MAX: 3.50\n"
         "SUM: 6.73\n"
     )
+    # fmt: on
 
 
 def test_text_formatter_shows_only_first_10_items() -> None:

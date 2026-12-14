@@ -5,8 +5,7 @@ from type_defs import Numbers
 
 
 class SumCalc(base.BaseStatsCalc):
-
-    _label = 'SUM'
+    _label = "SUM"
 
     def _calculate(self, nums: Numbers) -> float:
 
@@ -14,8 +13,7 @@ class SumCalc(base.BaseStatsCalc):
 
 
 class AvgCalc(base.BaseStatsCalc):
-
-    _label = 'AVG'
+    _label = "AVG"
 
     def _calculate(self, nums: Numbers) -> float:
 
@@ -23,8 +21,7 @@ class AvgCalc(base.BaseStatsCalc):
 
 
 class MedianCalc(base.BaseStatsCalc):
-
-    _label = 'MEDIAN'
+    _label = "MEDIAN"
 
     def _calculate(self, nums: Numbers) -> float:
 
@@ -32,8 +29,7 @@ class MedianCalc(base.BaseStatsCalc):
 
 
 class MinCalc(base.BaseStatsCalc):
-
-    _label = 'MIN'
+    _label = "MIN"
 
     def _calculate(self, nums: Numbers) -> float:
 
@@ -41,21 +37,21 @@ class MinCalc(base.BaseStatsCalc):
 
 
 class MaxCalc(base.BaseStatsCalc):
-    _label = 'MAX'
+    _label = "MAX"
 
     def _calculate(self, nums: Numbers) -> float:
         return max(nums)
 
 
 class CountCalc(base.BaseStatsCalc):
-    _label = 'COUNT'
+    _label = "COUNT"
 
     def _calculate(self, nums: Numbers) -> float:
         return len(nums)
 
 
 class StdevCalc(base.BaseStatsCalc):
-    _label = 'STDEV'
+    _label = "STDEV"
     min_numbers = 2
 
     def _calculate(self, nums: Numbers) -> float:

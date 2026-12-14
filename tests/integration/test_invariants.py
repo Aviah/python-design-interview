@@ -44,9 +44,7 @@ def parse_stats(output: str, formatter: FormatterKind) -> dict[str, float]:
             return {label: float(value) for label, value in rows[1:]}
 
 
-def run_report(
-    tmp_path: Path, fake_web: FakeWeb, input_name: str, formatter: FormatterKind, content: str
-) -> str:
+def run_report(tmp_path: Path, fake_web: FakeWeb, input_name: str, formatter: FormatterKind, content: str) -> str:
     spec = INPUTS[input_name]
     if isinstance(spec, WebInput):
         fake_web(spec.text)
@@ -58,9 +56,7 @@ def run_report(
 @pytest.mark.parametrize("content", list(CONTENTS))
 @pytest.mark.parametrize("formatter", list(FORMATTERS))
 @pytest.mark.parametrize("input_name", list(INPUTS))
-def test_stats(
-    tmp_path: Path, fake_web: FakeWeb, input_name: str, formatter: FormatterKind, content: str
-) -> None:
+def test_stats(tmp_path: Path, fake_web: FakeWeb, input_name: str, formatter: FormatterKind, content: str) -> None:
     output = run_report(tmp_path, fake_web, input_name, formatter, content)
     assert parse_stats(output, formatter) == expected_stats(input_numbers(INPUTS[input_name]))
 

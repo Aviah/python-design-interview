@@ -14,15 +14,14 @@ class JsonInputHandlerConfig(base.BaseInputConfig):
 
 
 class JsonInputHandler(base.BaseInputHandler[JsonInputHandlerConfig]):
-
     _path: Path
     _key: str | None = None
 
     def __init__(self, config: JsonInputHandlerConfig):
 
         super().__init__(config)
-        self._path = Path(self._config['file'])
-        self._key = self._config.get('key')
+        self._path = Path(self._config["file"])
+        self._key = self._config.get("key")
 
     def _get(self) -> Any:
         """Fetch only: the raw file text. Parsing is part of extraction."""
@@ -47,7 +46,6 @@ class RandomInputHandlerConfig(base.BaseInputConfig):
 
 
 class RandomInputHandler(base.BaseInputHandler[RandomInputHandlerConfig]):
-
     DEFAULT_NUMBERS_LEN = 100
     _len: int
     _min: float | None = None
@@ -56,8 +54,8 @@ class RandomInputHandler(base.BaseInputHandler[RandomInputHandlerConfig]):
     def __init__(self, config: RandomInputHandlerConfig):
 
         super().__init__(config)
-        self._len = self._config.get('len', self.DEFAULT_NUMBERS_LEN)
-        range_ = self._config.get('range')
+        self._len = self._config.get("len", self.DEFAULT_NUMBERS_LEN)
+        range_ = self._config.get("range")
         if range_:
             self._min, self._max = range_
 
@@ -81,7 +79,6 @@ class WebInputHandlerConfig(base.BaseInputConfig):
 
 
 class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
-
     DEFAULT_NUMBERS_LEN = 10
     TIMEOUT_SECONDS = 10
     _len: int
@@ -92,9 +89,9 @@ class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
     def __init__(self, config: WebInputHandlerConfig):
 
         super().__init__(config)
-        self._len = self._config.get('len', self.DEFAULT_NUMBERS_LEN)
-        self._min = self._config['min']
-        self._max = self._config['max']
+        self._len = self._config.get("len", self.DEFAULT_NUMBERS_LEN)
+        self._min = self._config["min"]
+        self._max = self._config["max"]
 
     def _get(self) -> Any:
 
@@ -103,7 +100,6 @@ class WebInputHandler(base.BaseInputHandler[WebInputHandlerConfig]):
             text = resp.read().decode("utf-8")
 
         return text
-
 
     def _extract(self, resource: Any) -> Numbers:
 

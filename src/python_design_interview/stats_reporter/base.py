@@ -19,12 +19,10 @@ from exceptions import ExportError, ExtractError, FormatError, ResourceError, St
 from type_defs import Numbers, Results, StatName
 
 
-class BaseInputConfig(TypedDict):
-    ...
+class BaseInputConfig(TypedDict): ...
 
 
-class BaseExportConfig(TypedDict):
-    ...
+class BaseExportConfig(TypedDict): ...
 
 
 class BaseInputHandler[C: BaseInputConfig = BaseInputConfig](abc.ABC):
@@ -47,7 +45,6 @@ class BaseInputHandler[C: BaseInputConfig = BaseInputConfig](abc.ABC):
         """A copy of the handler's configuration (read-only)."""
         return copy.copy(self._config)
 
-
     @abc.abstractmethod
     def _get(self) -> Any:
         """
@@ -55,14 +52,12 @@ class BaseInputHandler[C: BaseInputConfig = BaseInputConfig](abc.ABC):
         """
         ...
 
-
     @abc.abstractmethod
     def _extract(self, resource: Any) -> Numbers:
         """
         The actual implementation of extracting a sequence of numbers from the resource
         """
         ...
-
 
     def read(self) -> Numbers:
         """
@@ -82,7 +77,6 @@ class BaseInputHandler[C: BaseInputConfig = BaseInputConfig](abc.ABC):
 
 
 class BaseStatsCalc(abc.ABC):
-
     _label: StatName
     min_numbers: int = 1  # Smallest input length this stat is defined for
 
@@ -96,7 +90,6 @@ class BaseStatsCalc(abc.ABC):
     @property
     def label(self) -> StatName:
         return self._label
-
 
     def calculate(self, nums: Numbers) -> float:
         try:
@@ -120,8 +113,7 @@ class BaseFormatter(abc.ABC):
     """
 
     @abc.abstractmethod
-    def _formatted(self, results: Results, content: ReportContent, nums: Numbers) -> str:
-        ...
+    def _formatted(self, results: Results, content: ReportContent, nums: Numbers) -> str: ...
 
     def formatted(self, results: Results, content: ReportContent, nums: Numbers) -> str:
         try:
@@ -147,9 +139,7 @@ class BaseExportHandler[C: BaseExportConfig = BaseExportConfig](abc.ABC):
         return copy.copy(self._config)
 
     @abc.abstractmethod
-    def _export(self, report: str) -> None:
-        ...
-
+    def _export(self, report: str) -> None: ...
 
     def export(self, report: str) -> None:
         try:

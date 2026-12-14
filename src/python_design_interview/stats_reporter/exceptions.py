@@ -1,5 +1,4 @@
-class StatsReporterError(Exception):
-    ...
+class StatsReporterError(Exception): ...
 
 
 class ResourceError(StatsReporterError):

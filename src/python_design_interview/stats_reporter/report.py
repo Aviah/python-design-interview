@@ -25,13 +25,13 @@ class StatsReport[F: base.BaseFormatter]:
     _validator: NumbersValidator
 
     def __init__(
-            self,
-            content: base.ReportContent,
-            formatter: F,
-            input_handler: base.BaseInputHandler,
-            export_handler: base.BaseExportHandler,
-            stats_calcs: Sequence[base.BaseStatsCalc],
-            validator: NumbersValidator | None = None,
+        self,
+        content: base.ReportContent,
+        formatter: F,
+        input_handler: base.BaseInputHandler,
+        export_handler: base.BaseExportHandler,
+        stats_calcs: Sequence[base.BaseStatsCalc],
+        validator: NumbersValidator | None = None,
     ) -> None:
         self._content = content
         self._formatter = formatter

@@ -47,6 +47,7 @@ CONTENT: dict[str, tuple[str, str, str]] = {  # language -> (title, intro, first
 
 # --- Input ---
 
+
 def read_json(source: Config) -> Numbers:
     with open(source["file"], encoding="utf-8") as f:
         data = json.load(f)
@@ -119,6 +120,7 @@ def compute(numbers: Numbers, stats: list[str]) -> Results:
 
 # --- Formatting ---
 
+
 def format_text(results: Results, language: str, numbers: Numbers) -> str:
     title, intro, items_label = CONTENT[language]
     first_items = [round(x, DECIMAL_PLACES) for x in numbers[:FIRST_ITEMS]]
@@ -154,6 +156,7 @@ def format_report(fmt: str, results: Results, language: str, numbers: Numbers) -
 
 # --- Export ---
 
+
 def write_file(target: Config, text: str) -> None:
     with open(target["path"], "w", encoding="utf-8", newline="") as f:  # the formatter owns the line endings
         f.write(text)
@@ -176,6 +179,7 @@ def export(target: Config, text: str) -> None:
 
 
 # --- Pipeline ---
+
 
 def run_report(source: Config, stats: list[str], language: str, fmt: str, target: Config) -> None:
     numbers = read_source(source)

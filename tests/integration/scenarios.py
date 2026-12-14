@@ -18,6 +18,7 @@ from type_defs import Numbers, Results
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
+
 class FakeWeb:
     """Returned by the `fake_web` fixture: call it to set the response body; `urls` records each request."""
 
@@ -32,7 +33,7 @@ class FakeWeb:
 # Signature of the callable returned by the `blueprint_check` fixture (conftest.py).
 type BlueprintCheck = Callable[[Path], None]
 
-WEB_TEXT ="1063\n1874\n1250\n1999\n1412\n1500\n1088\n1733\n1301\n1650\n"
+WEB_TEXT = "1063\n1874\n1250\n1999\n1412\n1500\n1088\n1733\n1301\n1650\n"
 
 
 @dataclasses.dataclass(frozen=True)

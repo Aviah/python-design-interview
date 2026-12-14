@@ -5,6 +5,7 @@ from type_defs import Numbers
 
 MAX_NUMBERS = 1_000_000
 
+
 class NumbersValidator:
     """Checks that apply to every input, whatever its source."""
 
@@ -32,7 +33,6 @@ class NumbersValidator:
         for x in nums:
             if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
                 raise ValueError(f"Not a finite number: {x!r}")
-
 
     def validate(self, nums: Numbers, min_numbers: int = 1) -> None:
 

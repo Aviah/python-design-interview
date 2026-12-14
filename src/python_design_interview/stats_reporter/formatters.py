@@ -8,7 +8,6 @@ from type_defs import Numbers, Results, StatName
 
 
 class TextFormatter(BaseFormatter):
-
     DECIMAL_PLACES = 2
     FIRST_ITEMS = 10  # The content's first_items_label names this number
     LINE_FORMAT = f"{{label}}: {{value:.{DECIMAL_PLACES}f}}\n"
@@ -29,25 +28,19 @@ class TextFormatter(BaseFormatter):
 
 
 class JsonFormatter(BaseFormatter):
-
     DECIMAL_PLACES = 2
 
     def _formatted(self, results: Results, content: ReportContent, nums: Numbers) -> str:
 
-        output = {
-            'title': content.title,
-            'intro': content.intro,
-            'stats': {}
-        }
+        output = {"title": content.title, "intro": content.intro, "stats": {}}
 
         for k, v in results.items():
-            output['stats'][k] = round(v, self.DECIMAL_PLACES)
+            output["stats"][k] = round(v, self.DECIMAL_PLACES)
 
         return json.dumps(output)
 
 
 class CsvFormatter(BaseFormatter):
-
     LABEL_COLUMN = "Stat"
     VALUE_COLUMN = "Value"
     DECIMAL_PLACES = 2

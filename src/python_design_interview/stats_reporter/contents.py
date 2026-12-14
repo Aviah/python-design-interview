@@ -1,4 +1,3 @@
-
 from base import ReportContent
 from lang import (
     ENGLISH_FIRST_ITEMS,
