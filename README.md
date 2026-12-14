@@ -18,9 +18,13 @@ In short: good design turns an agent from a fast typist into a reliable collabor
 
 A small, lightweight domain that still leaves plenty of room for design decisions: read numbers from different sources, validate them, compute statistics, and format and export a report in several languages and formats.
 
-- [`docs/task.md`](src/python_design_interview/stats_reporter/docs/task.md): the task, plus practice exercises that extend it.
-- [`docs/design_consider.md`](src/python_design_interview/stats_reporter/docs/design_consider.md): design questions to think through, and the principles behind this implementation's answers.
-- `src/python_design_interview/stats_reporter/`: a reference implementation. Short comments in the code mark deliberate trade-offs.
+The small size is only there to fit an interview or a practice session. The skills it targets are the ones real systems need. Treat the reporter as one component of a larger, growing codebase, with more sources, formats and contributors over time, and design it accordingly. If the reporter *were* the whole system, a single file of functions would do (see [the functional version](docs/functional_version.md)).
+
+- [`docs/task.md`](docs/task.md): the task, plus practice exercises that extend it.
+- [`docs/design_consider.md`](docs/design_consider.md): design questions to think through, and the principles behind this implementation's answers.
+- [`docs/functional_version.md`](docs/functional_version.md): an alternative, function-based design of the same task, and how the two compare.
+- `src/python_design_interview/stats_reporter/`: a reference implementation (OO). Short comments in the code mark deliberate trade-offs.
+- `src/python_design_interview/stats_functional/`: the functional version, in one file.
 - `tests/`: unit tests, and integration tests with reviewed blueprint files.
 
 ### How to practice
