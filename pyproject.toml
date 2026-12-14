@@ -22,3 +22,22 @@ line-length = 120
 
 [tool.ty.environment]
 extra-paths = ["src/python_design_interview/stats_reporter"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src/python_design_interview/stats_reporter"]
+addopts = "--cov --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["src/python_design_interview/stats_reporter"]
+omit = ["*/runners.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

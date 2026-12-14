@@ -1,0 +1,80 @@
+from collections.abc import Sequence
+
+import pytest
+
+import base
+import calcs
+import contents
+import formatters
+from exceptions import ValidationError
+from fakes import CapturingExporter, StaticInputHandler
+from report import StatsReport
+
+
+def _make_report(
+    nums: Sequence[float],
+    stats_calcs: Sequence[base.BaseStatsCalc],
+) -> tuple[StatsReport[formatters.TextFormatter], CapturingExporter]:
+    exporter = CapturingExporter()
+    report = StatsReport(
+        content=contents.english_content,
+        formatter=formatters.TextFormatter(),
+        input_handler=StaticInputHandler(nums),
+        export_handler=exporter,
+        stats_calcs=stats_calcs,
+    )
+    return report, exporter
+
+
+def test_calculate() -> None:
+    report, _ = _make_report([], [calcs.SumCalc(), calcs.MaxCalc()])
+    assert report.calculate([1.0, 2.0, 3.0]) == {"SUM": 6.0, "MAX": 3.0}
+
+
+def test_report_end_to_end() -> None:
+    report, exporter = _make_report([1.0, 2.0, 3.0], [calcs.SumCalc(), calcs.CountCalc()])
+    report.report()
+    assert len(exporter.exported) == 1
+    output = exporter.exported[0]
+    assert output.startswith(contents.english_content.title)
+    assert "COUNT: 3.00\n" in output
+    assert "SUM: 6.00\n" in output
+
+
+def test_properties() -> None:
+    report, exporter = _make_report([1.0], [calcs.SumCalc()])
+    assert isinstance(report.formatter, formatters.TextFormatter)
+    assert report.export_handler is exporter
+
+    report.content = contents.italian_content
+    assert report.content is contents.italian_content
+
+    new_input = StaticInputHandler([5.0])
+    report.input_handler = new_input
+    assert report.input_handler is new_input
+
+    new_exporter = CapturingExporter()
+    report.export_handler = new_exporter
+    assert report.export_handler is new_exporter
+
+
+def test_stats_calcs_setter_is_used() -> None:
+    report, exporter = _make_report([1.0, 2.0], [calcs.SumCalc()])
+    report.stats_calcs = [calcs.MaxCalc()]
+    report.report()
+    assert "MAX: 2.00\n" in exporter.exported[0]
+    assert "SUM" not in exporter.exported[0]
+
+
+# Bug #1: the stats_calcs getter returns self.stats_calcs and recurses forever.
+def test_stats_calcs_getter() -> None:
+    stats = [calcs.SumCalc()]
+    report, _ = _make_report([1.0], stats)
+    assert report.stats_calcs is stats
+
+
+# Bug #12: STDEV needs at least 2 numbers, but the validator lets 1 through.
+def test_stdev_with_single_number_is_a_validation_error() -> None:
+    report, _ = _make_report([5.0], [calcs.StdevCalc()])
+    with pytest.raises(ValidationError):
+        report.report()
